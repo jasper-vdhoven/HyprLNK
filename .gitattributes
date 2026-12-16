@@ -1,0 +1,2 @@
+tests/_data/pestudio.lnk.download filter=lfs diff=lfs merge=lfs -text
+tests/_data/pestudio.lnk filter=lfs diff=lfs merge=lfs -text
