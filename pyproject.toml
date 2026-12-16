@@ -1,0 +1,25 @@
+[project]
+name = "hyprlnk"
+version = "1.2.16"
+description = "Parser and analyser for Microsoft Windows LNK files"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "dissect-cstruct>=4.7",
+    "pytest>=9.2.0",
+]
+
+# Exclude any package version newer than 1 week
+[tool.uv]
+exclude-newer = "1 week"
+
+[build-system]
+requires = ["setuptools", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["hyprlnk*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
