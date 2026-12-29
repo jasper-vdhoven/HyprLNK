@@ -1,54 +1,38 @@
+# https://github.com/jleclanche/winfiletime/blob/4a3bf72883ff9b856fe7e3a3c288db5aa4e6d87a/winfiletime/filetime.py#L1
+
+from calendar import timegm
 from datetime import UTC, datetime
 
-# http://support.microsoft.com/kb/167296
-# How To Convert a UNIX time_t to a Win32 FILETIME or SYSTEMTIME
-EPOCH_AS_FILETIME = 116444736000000000  # January 1, 1970 as MS file time
-HUNDREDS_OF_NANOSECONDS = 10000000
+EPOCH_AS_FILETIME = 116444736000000000  # January 1, 1970 as filetime
+HUNDREDS_OF_NS = 10000000
 
 
-def convert_filetime_to_datetime(file_time: int) -> datetime | str:
-    try:
-        return datetime.fromtimestamp(
-            (file_time - EPOCH_AS_FILETIME) / HUNDREDS_OF_NANOSECONDS, tz=UTC
-        )
-    except ValueError as e:
-        print(f"\tProvided FILETIME is invalid. Provided: {file_time} Error: {e}")
-        return f"INVALID - '{file_time}'"
-
-
-def fat_timestamp_to_datetime(fat_timestamp: int) -> datetime | None:
+def from_datetime(dt: datetime) -> int:
     """
-    Converts a 32-bit FAT bits timestamp into a Python datetime object.
+    Converts a datetime to a Windows filetime. If the object is
+    time zone-naive, it is forced to UTC before conversion.
     """
-    # Split into 16-bit Date and Time components
-    fat_date = (fat_timestamp >> 16) & 0xFFFF
-    fat_time = fat_timestamp & 0xFFFF
 
-    # Decode Date (Year is offset from 1980)
-    year = ((fat_date >> 9) & 0x7F) + 1980
-    month = (fat_date >> 5) & 0x0F
-    day = fat_date & 0x1F
+    if dt.tzinfo is None or dt.tzinfo.utcoffset(dt) is None:
+        dt = dt.replace(tzinfo=UTC)
 
-    # Decode Time (Seconds are stored as seconds // 2)
-    hour = (fat_time >> 11) & 0x1F
-    minute = (fat_time >> 5) & 0x3F
-    second = (fat_time & 0x1F) * 2
+    filetime = EPOCH_AS_FILETIME + (timegm(dt.timetuple()) * HUNDREDS_OF_NS)
+    return filetime + (dt.microsecond * 10)
 
-    # Handle potential FAT leap second edge case (value of 30 -> 60 seconds)
-    # Python's datetime maxes out at 59 seconds
-    if second == 60:
-        second = 59
 
-    if minute == 60:
-        minute = 59
+def to_datetime(filetime: int) -> datetime:
+    """
+    Converts a Windows filetime number to a Python datetime. The new
+    datetime object is timezone-naive but is equivalent to tzinfo=utc.
+    """
 
-    if month == 12:
-        month = 11
-
+    # Get seconds and remainder in terms of Unix epoch
+    s, ns100 = divmod(filetime - EPOCH_AS_FILETIME, HUNDREDS_OF_NS)
+    # Convert to datetime object, with remainder as microseconds.
     try:
-        return datetime(year, month, day, hour, minute, second, tzinfo=UTC)
-    except ValueError as e:
-        print(
-            f"\t\t\tProvided FILETIME is invalid. Provided: {fat_timestamp} Error: {e}"
+        return datetime.fromtimestamp(timestamp=s, tz=UTC).replace(
+            microsecond=(ns100 // 10)
         )
-        return None
+    except ValueError:
+        print("! INVALID FILETIME")
+        return datetime.fromtimestamp(timestamp=0, tz=UTC)
