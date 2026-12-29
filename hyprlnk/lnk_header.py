@@ -1,5 +1,5 @@
 from hyprlnk.c_lnk import c_lnk
-from hyprlnk.utils.conv_epoch import convert_filetime_to_datetime
+from hyprlnk.utils.conv_epoch import to_datetime
 from hyprlnk.utils.parse_uuid import parse_uuid_from_bytes
 
 
@@ -23,10 +23,8 @@ def parse_lnk_header(fh, c_lnk) -> c_lnk.ShellLinkHeader:
     print(f"\tLNK Link CLSID: {lnk_header.LinkCLSIDParsed!s}")
     print(f"\tLNK Link Flags: {lnk_header.LinkFlags}")
     print(f"\tLNK File Attrib: {lnk_header.FileAttributes}")
-    print(
-        f"\tLNK Creation Time: {convert_filetime_to_datetime(lnk_header.CreationTime)}"
-    )
-    print(f"\tLNK Access Time: {convert_filetime_to_datetime(lnk_header.AccessTime)}")
-    print(f"\tLNK Write Time: {convert_filetime_to_datetime(lnk_header.WriteTime)}\n")
+    print(f"\tLNK Creation Time: {to_datetime(lnk_header.CreationTime)}")
+    print(f"\tLNK Access Time: {to_datetime(lnk_header.AccessTime)}")
+    print(f"\tLNK Write Time: {to_datetime(lnk_header.WriteTime)}\n")
 
     return lnk_header
