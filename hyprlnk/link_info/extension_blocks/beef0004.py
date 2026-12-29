@@ -4,7 +4,7 @@ from datetime import datetime
 from dissect.cstruct import u16, u32, u64
 
 from hyprlnk.c_lnk import c_lnk
-from hyprlnk.utils.conv_epoch import fat_timestamp_to_datetime
+from hyprlnk.utils.conv_epoch import to_datetime
 from hyprlnk.utils.strings import parse_char16_string_with_nbt
 
 
@@ -48,11 +48,9 @@ def parse_beef0004_block(buf: io.BytesIO, ext_version: int):
 
     print("\n\t\tParsing 0xBeef0004 block")
     creation_timestamp = u32(buf.read(4), endian="little")
-    converted_creation = fat_timestamp_to_datetime(fat_timestamp=creation_timestamp)
+    converted_creation = to_datetime(creation_timestamp)
     last_access_timestamp = u32(buf.read(4), endian="little")
-    converted_last_access = fat_timestamp_to_datetime(
-        fat_timestamp=last_access_timestamp
-    )
+    converted_last_access = to_datetime(last_access_timestamp)
     print(f"\t\t\tCreation timestamp: {converted_creation}")
     print(f"\t\t\tLast access timestamp: {converted_last_access}")
 

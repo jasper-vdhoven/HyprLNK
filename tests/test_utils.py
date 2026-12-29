@@ -4,7 +4,7 @@ import uuid
 
 from dissect.cstruct import u32
 
-from hyprlnk.utils.conv_epoch import convert_filetime_to_datetime
+from hyprlnk.utils.conv_epoch import to_datetime
 from hyprlnk.utils.parse_uuid import parse_uuid_from_bytes
 from hyprlnk.utils.strings import parse_char16_string_with_len
 
@@ -15,9 +15,7 @@ class TestUtils:
         Parse a UUID from a bytes object containing a UUID/ CLSID
         :return:
         """
-        test_data = bytes(
-            b"\x4a\x6c\xc2\x79\x00\x00\x00\x00\x00\x00\x30\x03\x00\x00\x00\x00"
-        )
+        test_data = b"\x4a\x6c\xc2\x79\x00\x00\x00\x00\x00\x00\x30\x03\x00\x00\x00\x00"
         result = parse_uuid_from_bytes(test_data)
         assert isinstance(result, uuid.UUID)
         assert result == uuid.UUID("4a6cc279-0000-0000-0000-300300000000")
@@ -51,6 +49,6 @@ class TestUtils:
 
     def test_filetime_to_datetime(self):
         test_data = 134273625700000000
-        result = convert_filetime_to_datetime(test_data)
+        result = to_datetime(test_data)
         assert isinstance(result, datetime.datetime)
         assert result.strftime("%c") == "Wed Jul  1 06:56:10 2026"

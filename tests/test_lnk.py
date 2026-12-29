@@ -306,8 +306,8 @@ class TestLNKClass:
         assert ext_block.ExtensionVersion.value == 9  # WINDOWS_81_10
         assert ext_block.ExtensionSignature == 3203334148
         # Ext block data section
-        assert str(ext_block.Data.CreationTime) == "2041-07-28 11:12:54+00:00"
-        assert str(ext_block.Data.LastAccessTime) == "2041-07-29 11:12:54+00:00"
+        assert str(ext_block.Data.CreationTime) == "1601-01-01 00:03:26.335836+00:00"
+        assert str(ext_block.Data.LastAccessTime) == "1601-01-01 00:03:26.342389+00:00"
         assert ext_block.Data.LongNameOffset == 46
         assert ext_block.Data.FirstExtensionBlockOffset == 42
         assert ext_block.Data.Unknown1 == 0

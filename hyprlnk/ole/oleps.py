@@ -2,7 +2,7 @@ import io
 
 from dissect.cstruct import u16, u32, u64
 
-from hyprlnk.utils.conv_epoch import convert_filetime_to_datetime
+from hyprlnk.utils.conv_epoch import to_datetime
 from hyprlnk.utils.parse_uuid import parse_uuid_from_bytes
 from hyprlnk.utils.strings import parse_char16_string_with_len
 
@@ -44,8 +44,8 @@ def parse_typed_property_value_int(c_lnk, property_value):
             return parsed_data
         case 64:
             print("\t\tType is FILETIME")
-            return convert_filetime_to_datetime(
-                file_time=int.from_bytes(bytes=property_value.Data, byteorder="little")
+            return to_datetime(
+                filetime=int.from_bytes(bytes=property_value.Data, byteorder="little")
             )
         case 72:
             return parse_uuid_from_bytes(bytes(property_value.Data))
